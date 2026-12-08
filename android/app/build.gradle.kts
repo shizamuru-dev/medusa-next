@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "glitched.network.medusa_next"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
+
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
