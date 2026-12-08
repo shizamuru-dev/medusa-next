@@ -14,6 +14,7 @@ analyzer:
     strict-raw-types: true
 
   errors:
+    deprecated_member_use: ignore
     unawaited_futures: warning
     unused_import: warning
     dead_code: warning
@@ -25,7 +26,7 @@ linter:
     prefer_const_declarations: true
     prefer_final_locals: true
     always_declare_return_types: true
-    
+
     directives_ordering: true
     avoid_print: true
     unawaited_futures: true

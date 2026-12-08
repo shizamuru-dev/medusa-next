@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+
+import '../../domain/entities/schedule_item.dart';
+
+class ScheduleItemWidget extends StatefulWidget {
+  final String title;
+  final String time;
+  final String? location;
+  final String? teacher;
+  final Color borderColor;
+  final List<ScheduleSubgroup>? subgroups;
+  final VoidCallback? onTap;
+
+  const ScheduleItemWidget({
+    super.key,
+    required this.title,
+    required this.time,
+    this.location,
+    this.teacher,
+    this.borderColor = Colors.transparent,
+    this.subgroups,
+    this.onTap,
+  });
+
+  @override
+  State<ScheduleItemWidget> createState() => _ScheduleItemWidgetState();
+}
+
+class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
+  bool _expanded = false;
+
+  Widget _info(IconData icon, String? value) {
+    if (value == null || value.trim().isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: 8),
+          Expanded(child: Text(value, style: const TextStyle(fontSize: 14))),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasSubgroups = widget.subgroups?.isNotEmpty ?? false;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(left: BorderSide(color: widget.borderColor, width: 4)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkWell(
+              onTap: hasSubgroups
+                  ? () => setState(() => _expanded = !_expanded)
+                  : widget.onTap,
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            widget.title,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (hasSubgroups) ...[
+                          const SizedBox(width: 8),
+                          _badge('Подгруппы'),
+                          Icon(
+                            _expanded
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    _info(Icons.schedule, widget.time),
+                    if (!hasSubgroups) ...[
+                      _info(Icons.location_on, widget.location),
+                      _info(Icons.person, widget.teacher),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeInOutCubic,
+              child: _expanded && hasSubgroups
+                  ? Container(
+                      color: Colors.grey.shade50,
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: widget.subgroups!
+                            .map(
+                              (group) => Container(
+                                width: double.infinity,
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(
+                                    color: Colors.grey.shade200,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _badge(group.name),
+                                    if (group.subject != null &&
+                                        group.subject!.isNotEmpty &&
+                                        group.subject != widget.title) ...[
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        group.subject!,
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                    _info(Icons.location_on, group.location),
+                                    _info(Icons.person, group.teacher),
+                                  ],
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _badge(String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: Colors.grey.shade100,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      label,
+      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+    ),
+  );
+}
