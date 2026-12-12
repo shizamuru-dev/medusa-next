@@ -13,6 +13,8 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   late TextEditingController _groupNumberController;
   late TextEditingController _serverAddressController;
+  final FocusNode _groupFocusNode = FocusNode();
+  final FocusNode _serverFocusNode = FocusNode();
 
   @override
   void initState() {
@@ -25,6 +27,8 @@ class _SettingsPageState extends State<SettingsPage> {
   void dispose() {
     _groupNumberController.dispose();
     _serverAddressController.dispose();
+    _groupFocusNode.dispose();
+    _serverFocusNode.dispose();
     super.dispose();
   }
 
@@ -32,10 +36,12 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return BlocBuilder<AppBloc, AppState>(
       builder: (context, state) {
-        if (_groupNumberController.text != state.groupNumber) {
+        if (_groupNumberController.text != state.groupNumber &&
+            !_groupFocusNode.hasFocus) {
           _groupNumberController.text = state.groupNumber;
         }
-        if (_serverAddressController.text != state.serverAddress) {
+        if (_serverAddressController.text != state.serverAddress &&
+            !_serverFocusNode.hasFocus) {
           _serverAddressController.text = state.serverAddress;
         }
 
@@ -87,13 +93,18 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 8),
         Text(
           'Выберите предпочитаемую тему',
-          style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: TextStyle(
+            fontSize: 13,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
             borderRadius: BorderRadius.circular(8),
           ),
           child: DropdownButton<ThemeMode>(
@@ -103,6 +114,7 @@ class _SettingsPageState extends State<SettingsPage> {
             items: const [
               DropdownMenuItem(value: ThemeMode.light, child: Text('Светлая')),
               DropdownMenuItem(value: ThemeMode.dark, child: Text('Тёмная')),
+              DropdownMenuItem(value: ThemeMode.system, child: Text('Системная')),
             ],
             onChanged: (themeMode) {
               if (themeMode != null) {
@@ -126,7 +138,10 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 8),
         Text(
           'Выберите предпочитаемую цветовую схему',
-          style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: TextStyle(
+            fontSize: 13,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 16),
         GridView.count(
@@ -158,7 +173,9 @@ class _SettingsPageState extends State<SettingsPage> {
         curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
           border: Border.all(
-            color: isSelected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
+            color: isSelected
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.outlineVariant,
             width: isSelected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(16),
@@ -190,7 +207,10 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 8),
         Text(
           'Автоматически следовать системной теме',
-          style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: TextStyle(
+            fontSize: 13,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 16),
         Row(
@@ -222,11 +242,15 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 8),
         Text(
           'Укажите адрес вашего API сервера (например: http://10.0.2.2:8000/api)',
-          style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: TextStyle(
+            fontSize: 13,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 16),
         TextField(
           controller: _serverAddressController,
+          focusNode: _serverFocusNode,
           keyboardType: TextInputType.url,
           decoration: InputDecoration(
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
@@ -264,11 +288,15 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 8),
         Text(
           'Введите 8-значный номер вашей группы',
-          style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: TextStyle(
+            fontSize: 13,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 16),
         TextField(
           controller: _groupNumberController,
+          focusNode: _groupFocusNode,
           keyboardType: TextInputType.number,
           maxLength: 8,
           decoration: InputDecoration(
