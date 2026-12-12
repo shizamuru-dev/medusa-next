@@ -90,6 +90,6 @@ jobs:
         with:
           artifacts: "artifacts/*.apk"
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag: v${{ needs.build.outputs.version_number }}+${{ needs.build.outputs.build_number }}
+          tag: v${{ needs.build.outputs.version_number }}(${{ needs.build.outputs.build_number }})
           name: "Release ${{ needs.build.outputs.version_number }}+${{ needs.build.outputs.build_number }}"
           generateReleaseNotes: true
