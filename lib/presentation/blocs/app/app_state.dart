@@ -20,6 +20,8 @@ extension AppColorSchemeExtension on AppColorScheme {
     }
   }
 
+  bool get isMonochrome => this == AppColorScheme.monochrome;
+
   String get displayName {
     switch (this) {
       case AppColorScheme.monochrome:

@@ -59,18 +59,8 @@ class MyApp extends StatelessWidget {
           return MaterialApp(
             title: 'Medusa Next',
             builder: (context, child) => ActivityTimeout(child: child!),
-            theme: ThemeData(
-              primaryColor: appState.colorScheme.primaryColor,
-              useMaterial3: true,
-              brightness: Brightness.light,
-              pageTransitionsTheme: _pageTransitionsTheme,
-            ),
-            darkTheme: ThemeData(
-              primaryColor: appState.colorScheme.primaryColor,
-              useMaterial3: true,
-              brightness: Brightness.dark,
-              pageTransitionsTheme: _pageTransitionsTheme,
-            ),
+            theme: _buildTheme(appState.colorScheme, Brightness.light),
+            darkTheme: _buildTheme(appState.colorScheme, Brightness.dark),
             themeMode: appState.themeMode,
             home: appState.groupNumber.isEmpty
                 ? const InitialSetupPage()
@@ -82,6 +72,97 @@ class MyApp extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+
+  static ThemeData _buildTheme(
+    AppColorScheme appScheme,
+    Brightness brightness,
+  ) {
+    final colorScheme = appScheme.isMonochrome
+        ? _monochromeScheme(brightness)
+        : ColorScheme.fromSeed(
+            seedColor: appScheme.primaryColor,
+            brightness: brightness,
+          );
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: colorScheme,
+      primaryColor: colorScheme.primary,
+      scaffoldBackgroundColor: colorScheme.surface,
+      pageTransitionsTheme: _pageTransitionsTheme,
+    );
+  }
+
+  static ColorScheme _monochromeScheme(Brightness brightness) {
+    const black = Color(0xFF000000);
+    const darkGrey = Color(0xFF2B2B2B);
+    const grey = Color(0xFF9E9E9E);
+    const lightGrey = Color(0xFFE0E0E0);
+    const white = Color(0xFFFFFFFF);
+    const offWhite = Color(0xFFF5F5F5);
+    const nearBlack = Color(0xFF141414);
+
+    if (brightness == Brightness.light) {
+      return const ColorScheme(
+        brightness: Brightness.light,
+        primary: black,
+        onPrimary: white,
+        primaryContainer: lightGrey,
+        onPrimaryContainer: black,
+        secondary: darkGrey,
+        onSecondary: white,
+        secondaryContainer: lightGrey,
+        onSecondaryContainer: black,
+        tertiary: darkGrey,
+        onTertiary: white,
+        tertiaryContainer: lightGrey,
+        onTertiaryContainer: black,
+        error: Color(0xFFB3261E),
+        onError: white,
+        errorContainer: Color(0xFFF2B8B5),
+        onErrorContainer: Color(0xFF410E0B),
+        surface: white,
+        onSurface: black,
+        surfaceContainerHighest: offWhite,
+        onSurfaceVariant: darkGrey,
+        outline: grey,
+        outlineVariant: lightGrey,
+        shadow: black,
+        inverseSurface: nearBlack,
+        onInverseSurface: white,
+        inversePrimary: lightGrey,
+      );
+    }
+    return const ColorScheme(
+      brightness: Brightness.dark,
+      primary: white,
+      onPrimary: black,
+      primaryContainer: darkGrey,
+      onPrimaryContainer: white,
+      secondary: lightGrey,
+      onSecondary: black,
+      secondaryContainer: darkGrey,
+      onSecondaryContainer: white,
+      tertiary: lightGrey,
+      onTertiary: black,
+      tertiaryContainer: darkGrey,
+      onTertiaryContainer: white,
+      error: Color(0xFFF2B8B5),
+      onError: Color(0xFF410E0B),
+      errorContainer: Color(0xFF8C1D18),
+      onErrorContainer: Color(0xFFF2B8B5),
+      surface: nearBlack,
+      onSurface: white,
+      surfaceContainerHighest: darkGrey,
+      onSurfaceVariant: lightGrey,
+      outline: grey,
+      outlineVariant: Color(0xFF444444),
+      shadow: black,
+      inverseSurface: offWhite,
+      onInverseSurface: black,
+      inversePrimary: darkGrey,
     );
   }
 

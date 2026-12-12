@@ -51,7 +51,7 @@ class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
       borderRadius: BorderRadius.circular(12),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           border: Border(left: BorderSide(color: widget.borderColor, width: 4)),
         ),
         child: Column(
@@ -64,7 +64,9 @@ class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
               child: Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +108,7 @@ class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
               curve: Curves.easeInOutCubic,
               child: _expanded && hasSubgroups
                   ? Container(
-                      color: Colors.grey.shade50,
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         children: widget.subgroups!
@@ -116,9 +118,12 @@ class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
                                 margin: const EdgeInsets.only(bottom: 8),
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: Theme.of(context).colorScheme.surface,
                                   border: Border.all(
-                                    color: Colors.grey.shade200,
+                                    color:
+                                        Theme.of(
+                                          context,
+                                        ).colorScheme.outlineVariant,
                                   ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
@@ -158,7 +163,7 @@ class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
   Widget _badge(String label) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(
-      color: Colors.grey.shade100,
+      color: Theme.of(context).colorScheme.secondaryContainer,
       borderRadius: BorderRadius.circular(20),
     ),
     child: Text(

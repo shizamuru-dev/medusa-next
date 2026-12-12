@@ -135,7 +135,7 @@ class _SchedulePageState extends State<SchedulePage> {
           appBar: AppBar(
             elevation: 0,
             backgroundColor: Colors.transparent,
-            foregroundColor: Colors.black,
+            foregroundColor: Theme.of(context).colorScheme.onSurface,
             centerTitle: false,
             actions: [
               IconButton(
@@ -160,8 +160,11 @@ class _SchedulePageState extends State<SchedulePage> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
-            backgroundColor: Colors.black,
-            child: const Icon(Icons.today, color: Colors.white),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            child: Icon(
+              Icons.today,
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
           ),
         );
       },
@@ -236,7 +239,10 @@ class _SchedulePageState extends State<SchedulePage> {
                   duration: const Duration(milliseconds: 220),
                   curve: Curves.easeOutCubic,
                   decoration: BoxDecoration(
-                    color: isSelected ? Colors.black : Colors.transparent,
+                    color:
+                        isSelected
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   padding: const EdgeInsets.symmetric(
@@ -250,7 +256,10 @@ class _SchedulePageState extends State<SchedulePage> {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: isSelected ? Colors.white : Colors.black,
+                          color:
+                              isSelected
+                                  ? Theme.of(context).colorScheme.onPrimary
+                                  : Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -259,9 +268,14 @@ class _SchedulePageState extends State<SchedulePage> {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: isSelected
-                              ? Colors.white
-                              : (isToday ? Colors.black : Colors.grey),
+                          color:
+                              isSelected
+                                  ? Theme.of(context).colorScheme.onPrimary
+                                  : (isToday
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant),
                         ),
                       ),
                     ],
@@ -458,6 +472,7 @@ class _SchedulePageState extends State<SchedulePage> {
             key: ValueKey(day.day),
             padding: const EdgeInsets.only(bottom: 20),
             child: ScheduleBuilder.buildDaySection(
+              context,
               day,
               colorResolver: ScheduleBuilder.getColorByType,
               date: _weekStart.add(Duration(days: selected)),
@@ -497,7 +512,9 @@ class _SchedulePageState extends State<SchedulePage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        border: Border(
+          top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -522,19 +539,31 @@ class _SchedulePageState extends State<SchedulePage> {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? Colors.grey.shade100 : Colors.transparent,
+          color:
+              isActive
+                  ? Theme.of(context).colorScheme.primaryContainer
+                  : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: isActive ? Colors.black : Colors.grey),
+            Icon(
+              icon,
+              color:
+                  isActive
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 4),
             Text(
               label,
               style: TextStyle(
                 fontSize: 12,
-                color: isActive ? Colors.black : Colors.grey,
+                color:
+                    isActive
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
               ),
             ),

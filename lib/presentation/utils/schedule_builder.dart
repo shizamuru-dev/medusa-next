@@ -102,6 +102,7 @@ class ScheduleBuilder {
 
   /// Build day section with classes
   static Widget buildDaySection(
+    BuildContext context,
     DayScheduleModel daySchedule, {
     required Color Function(String? type) colorResolver,
     required DateTime date,
@@ -111,10 +112,10 @@ class ScheduleBuilder {
       children: [
         Text(
           daySchedule.day,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: Colors.grey,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 12),

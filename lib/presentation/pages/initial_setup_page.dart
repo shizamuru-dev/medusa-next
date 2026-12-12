@@ -53,9 +53,12 @@ class _InitialSetupPageState extends State<InitialSetupPage> {
               const SizedBox(height: 32),
               _buildGroupNumberField(),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Например: 12345678',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 24),
               _buildAdditionalSection(),
@@ -127,9 +130,12 @@ class _InitialSetupPageState extends State<InitialSetupPage> {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Оставьте по умолчанию, если не уверены',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ],
@@ -152,17 +158,19 @@ class _InitialSetupPageState extends State<InitialSetupPage> {
               }
             : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.black,
-          disabledBackgroundColor: Colors.grey,
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          disabledBackgroundColor: Theme.of(
+            context,
+          ).colorScheme.onSurface.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: const Text(
+        child: Text(
           'Продолжить',
           style: TextStyle(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.onPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
