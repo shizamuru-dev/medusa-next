@@ -1,4 +1,4 @@
-name: Build Flutter APKs & Appbundle
+name: Build APKs
 
 on:
   push:
