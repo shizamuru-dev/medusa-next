@@ -12,6 +12,9 @@ jobs:
   build:
     name: Build Flutter Artifacts
     runs-on: ubuntu-latest
+    outputs:
+      version_number: ${{ steps.project_version.outputs.version_number }}
+      build_number: ${{ steps.meta.outputs.build_number }}
     strategy:
       matrix:
         target: [apks]
@@ -19,6 +22,20 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get project version
+        id: project_version
+        uses: its404/get-flutter-version@v1.0.0
+
+      - name: Compute build number
+        id: meta
+        run: |
+          # Вариант 1: монотонный счётчик запусков воркфлоу
+          echo "build_number=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          # Вариант 2 (если захочешь привязать к числу коммитов):
+          # echo "build_number=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 21
         if: matrix.target != 'documentation'
@@ -39,7 +56,10 @@ jobs:
 
       - name: Build APKs (Split by ABI)
         if: matrix.target == 'apks'
-        run: flutter build apk --release --split-per-abi
+        run: |
+          flutter build apk --release --split-per-abi \
+            --build-name="${{ steps.project_version.outputs.version_number }}" \
+            --build-number="${{ steps.meta.outputs.build_number }}"
 
       - name: Upload APK artifacts
         if: matrix.target == 'apks'
@@ -56,13 +76,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Get project version
-        id: project_version
-        uses: its404/get-flutter-version@v1.0.0
-
       - name: Download APKs
         uses: actions/download-artifact@v4
         with:
@@ -77,6 +90,6 @@ jobs:
         with:
           artifacts: "artifacts/*.apk"
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag: v${{ steps.project_version.outputs.version_number }}+${{ steps.project_version.outputs.build_number }}-${{ github.run_number }}
-          name: "Release ${{ steps.project_version.outputs.version_number }}+${{ steps.project_version.outputs.build_number }}"
+          tag: v${{ needs.build.outputs.version_number }}+${{ needs.build.outputs.build_number }}
+          name: "Release ${{ needs.build.outputs.version_number }}+${{ needs.build.outputs.build_number }}"
           generateReleaseNotes: true
