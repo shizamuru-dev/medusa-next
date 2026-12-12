@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'logging_interceptor.dart';
 
 const String baseUrl =
-    'http://localhost:8080/api'; // Нужно будет передавать как конфиг
+    'https://medusa.glitched.network'; // Нужно будет передавать как конфиг
+
+const String defaultServerAddress = 'https://medusa.glitched.network';
 
 class ApiConfig {
   static const String connectMailEndpoint = '/mail/connect';
@@ -24,7 +26,7 @@ class DioClient {
   DioClient({String? baseUrl}) {
     _dio = Dio(
       BaseOptions(
-        baseUrl: baseUrl ?? 'http://localhost:8080/api',
+        baseUrl: baseUrl ?? defaultServerAddress,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
         contentType: Headers.jsonContentType,

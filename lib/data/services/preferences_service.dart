@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/network/dio_client.dart';
+
 abstract class PreferencesService {
   Future<void> setGroupNumber(String groupNumber);
   Future<String?> getGroupNumber();
@@ -48,7 +50,7 @@ class PreferencesServiceImpl implements PreferencesService {
   @override
   Future<String?> getServerAddress() async {
     return _preferences.getString(_serverAddressKey) ??
-        'https://bsu.glitched.network';
+        defaultServerAddress;
   }
 
   @override

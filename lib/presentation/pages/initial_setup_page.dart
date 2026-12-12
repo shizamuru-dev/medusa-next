@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/network/dio_client.dart';
 import '../blocs/app/app_bloc.dart';
 
 class InitialSetupPage extends StatefulWidget {
@@ -20,12 +21,20 @@ class _InitialSetupPageState extends State<InitialSetupPage> {
     super.initState();
     _groupNumberController = TextEditingController();
     _serverAddressController = TextEditingController(
-      text: 'https://bsu.glitched.network',
+      text: defaultServerAddress,
     );
+    _groupNumberController.addListener(_onTextChanged);
+    _serverAddressController.addListener(_onTextChanged);
+  }
+
+  void _onTextChanged() {
+    setState(() {});
   }
 
   @override
   void dispose() {
+    _groupNumberController.removeListener(_onTextChanged);
+    _serverAddressController.removeListener(_onTextChanged);
     _groupNumberController.dispose();
     _serverAddressController.dispose();
     super.dispose();
@@ -123,7 +132,7 @@ class _InitialSetupPageState extends State<InitialSetupPage> {
           TextField(
             controller: _serverAddressController,
             decoration: InputDecoration(
-              hintText: 'https://bsu.glitched.network',
+              hintText: defaultServerAddress,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
               ),

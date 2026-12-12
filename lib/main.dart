@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/di/app_bloc_observer.dart';
 import 'core/di/service_locator.dart';
+import 'core/network/dio_client.dart';
 import 'core/utils/logger.dart';
 import 'presentation/blocs/app/app_bloc.dart';
 import 'presentation/blocs/auditorium/auditorium_bloc.dart';
@@ -29,7 +30,7 @@ void main() async {
   // Load saved API URL from preferences
   final prefs = await SharedPreferences.getInstance();
   final savedServerAddress =
-      prefs.getString('server_address') ?? 'http://localhost:8000/api';
+      prefs.getString('server_address') ?? defaultServerAddress;
 
   AppLogger.info('Loaded server address: $savedServerAddress');
 

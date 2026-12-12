@@ -245,6 +245,9 @@ class _SettingsPageState extends State<SettingsPage> {
           onChanged: (value) {
             setState(() {});
           },
+          onSubmitted: (value) {
+            context.read<AppBloc>().add(SetServerAddress(value));
+          },
         ),
       ],
     );

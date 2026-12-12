@@ -38,7 +38,7 @@ class AppBloc extends Bloc<AppEvent, AppState> {
       emit(
         state.copyWith(
           groupNumber: groupNumber ?? '',
-          serverAddress: serverAddress ?? 'https://bsu.glitched.network',
+          serverAddress: serverAddress ?? defaultServerAddress,
           themeMode: theme,
           colorScheme: scheme,
           useSystemTheme: useSystemTheme,

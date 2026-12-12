@@ -52,7 +52,7 @@ class AppState extends Equatable {
     this.themeMode = ThemeMode.light,
     this.colorScheme = AppColorScheme.monochrome,
     this.groupNumber = '',
-    this.serverAddress = 'https://bsu.glitched.network',
+    this.serverAddress = defaultServerAddress,
     this.useSystemTheme = false,
     this.isInitialized = false,
   });
