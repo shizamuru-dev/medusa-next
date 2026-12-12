@@ -154,16 +154,19 @@ class _SchedulePageState extends State<SchedulePage> {
               _buildBottomNav(),
             ],
           ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: _goToToday,
-            tooltip: 'Сегодня',
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            child: Icon(
-              Icons.today,
-              color: Theme.of(context).colorScheme.onPrimary,
+          floatingActionButton: Padding(
+            padding: const EdgeInsets.only(bottom: 72),
+            child: FloatingActionButton(
+              onPressed: _goToToday,
+              tooltip: 'Сегодня',
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              child: Icon(
+                Icons.today,
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
             ),
           ),
         );

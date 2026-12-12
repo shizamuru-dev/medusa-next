@@ -69,6 +69,7 @@ class ScheduleBuilder {
     return ScheduleItemWidget(
       title: classModel.subject,
       time: '${classModel.startTime} - ${classModel.endTime}',
+      typeLabel: getTypeLabel(classModel.type),
       location: subgroups?.firstOrNull?.name.isEmpty == true
           ? subgroups?.firstOrNull?.location
           : null,
@@ -80,23 +81,63 @@ class ScheduleBuilder {
     );
   }
 
-  /// Get color based on class type
+  /// Get color based on class type (API mapped values)
+  /// Get color based on class type (API mapped values)
   static Color getColorByType(String? type) {
-    switch (type?.toLowerCase()) {
-      case 'lecture':
+    final t = type?.trim().toLowerCase().replaceAll('ё', 'е');
+    switch (t) {
       case 'лекция':
-        return Colors.cyan;
-      case 'practice':
-      case 'практика':
-        return Colors.blue;
-      case 'lab':
+        return const Color(0xFF3B82F6); // синий
+      case 'пз':
       case 'лабораторная':
-        return Colors.cyan;
-      case 'seminar':
-      case 'семинар':
-        return Colors.orange;
+        return const Color(0xFF10B981); // изумрудный
+      case 'практика':
+        return const Color(0xFF8B5CF6); // фиолетовый
+      case 'зачет':
+        return const Color(0xFF06B6D4); // бирюзовый
+      case 'дифф':
+        return const Color(0xFFF97316); // янтарный
+      case 'курсовая':
+        return const Color(0xFFEAB308); // золотой
+      case 'экзамен':
+        return const Color(0xFFEF4444); // красный
+      case 'квал':
+        return const Color(0xFFE11D48); // малиновый
+      case 'пересдача':
+        return const Color(0xFF991B1B); // тёмно-бордовый
       default:
-        return Colors.cyan;
+        return const Color(0xFF64748B); // сланцевый серый
+    }
+  }
+
+  /// Get human-readable type label (API mapped values)
+  static String? getTypeLabel(String? type) {
+    final t = type?.trim().toLowerCase();
+    switch (t) {
+      case 'лекция':
+        return 'Лекция';
+      case 'лабораторная':
+        return 'Лабораторная';
+      case 'пз':
+        return 'Практическое занятие';
+      case 'практика':
+        return 'Практика';
+      case 'зачёт':
+        return 'Зачёт';
+      case 'дифф':
+        return 'Дифф. зачёт';
+      case 'курсовая':
+        return 'Курсовая работа';
+      case 'экзамен':
+        return 'Экзамен';
+      case 'квал':
+        return 'Квалификационный экзамен';
+      case 'пересдача':
+        return 'Пересдача';
+      case 'консультация':
+        return 'Консультация';
+      default:
+        return (type == null || type.trim().isEmpty) ? null : type.trim();
     }
   }
 

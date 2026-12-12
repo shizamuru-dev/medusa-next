@@ -8,6 +8,7 @@ class ScheduleItemWidget extends StatefulWidget {
   final String? location;
   final String? teacher;
   final Color borderColor;
+  final String? typeLabel;
   final List<ScheduleSubgroup>? subgroups;
   final VoidCallback? onTap;
 
@@ -18,6 +19,7 @@ class ScheduleItemWidget extends StatefulWidget {
     this.location,
     this.teacher,
     this.borderColor = Colors.transparent,
+    this.typeLabel,
     this.subgroups,
     this.onTap,
   });
@@ -82,17 +84,26 @@ class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
                             ),
                           ),
                         ),
-                        if (hasSubgroups) ...[
-                          const SizedBox(width: 8),
-                          _badge('Подгруппы'),
+                        if (hasSubgroups)
                           Icon(
                             _expanded
                                 ? Icons.keyboard_arrow_up
                                 : Icons.keyboard_arrow_down,
                           ),
-                        ],
                       ],
                     ),
+                    if (widget.typeLabel != null || hasSubgroups) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          if (widget.typeLabel != null)
+                            _typeBadge(widget.typeLabel!),
+                          if (hasSubgroups) _badge('Подгруппы'),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     _info(Icons.schedule, widget.time),
                     if (!hasSubgroups) ...[
@@ -155,6 +166,25 @@ class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
                   : const SizedBox.shrink(),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _typeBadge(String label) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: scheme.primary,
         ),
       ),
     );
