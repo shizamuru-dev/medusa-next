@@ -45,15 +45,15 @@ class AppState extends Equatable {
   final AppColorScheme colorScheme;
   final String groupNumber;
   final String serverAddress;
-  final bool useSystemTheme;
   final bool isInitialized;
+
+  bool get useSystemTheme => themeMode == ThemeMode.system;
 
   const AppState({
     this.themeMode = ThemeMode.light,
     this.colorScheme = AppColorScheme.monochrome,
     this.groupNumber = '',
     this.serverAddress = defaultServerAddress,
-    this.useSystemTheme = false,
     this.isInitialized = false,
   });
 
@@ -62,7 +62,6 @@ class AppState extends Equatable {
     AppColorScheme? colorScheme,
     String? groupNumber,
     String? serverAddress,
-    bool? useSystemTheme,
     bool? isInitialized,
   }) {
     return AppState(
@@ -70,7 +69,6 @@ class AppState extends Equatable {
       colorScheme: colorScheme ?? this.colorScheme,
       groupNumber: groupNumber ?? this.groupNumber,
       serverAddress: serverAddress ?? this.serverAddress,
-      useSystemTheme: useSystemTheme ?? this.useSystemTheme,
       isInitialized: isInitialized ?? this.isInitialized,
     );
   }
@@ -81,7 +79,6 @@ class AppState extends Equatable {
     colorScheme,
     groupNumber,
     serverAddress,
-    useSystemTheme,
     isInitialized,
   ];
 }

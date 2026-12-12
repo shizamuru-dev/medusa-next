@@ -30,8 +30,6 @@ class AppBloc extends Bloc<AppEvent, AppState> {
       final serverAddress = await _preferencesService.getServerAddress();
       final themeMode = await _preferencesService.getThemeMode();
       final colorScheme = await _preferencesService.getColorScheme();
-      final useSystemTheme = await _preferencesService.getUseSystemTheme();
-
       final theme = _parseThemeMode(themeMode ?? 'light');
       final scheme = _parseColorScheme(colorScheme ?? 'monochrome');
 
@@ -41,7 +39,6 @@ class AppBloc extends Bloc<AppEvent, AppState> {
           serverAddress: serverAddress ?? defaultServerAddress,
           themeMode: theme,
           colorScheme: scheme,
-          useSystemTheme: useSystemTheme,
           isInitialized: true,
         ),
       );
