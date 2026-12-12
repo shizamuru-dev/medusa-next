@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/utils/logger.dart';
 import '../../data/models/day_schedule_model.dart';
 import '../blocs/app/app_bloc.dart';
 import '../blocs/schedule/schedule_bloc.dart';
@@ -440,7 +441,7 @@ class _SchedulePageState extends State<SchedulePage> {
           );
         }
       } catch (e) {
-        debugPrint('Error parsing day schedule for $dayKey: $e');
+        AppLogger.error('Error parsing day schedule for $dayKey', error: e);
       }
     }
 

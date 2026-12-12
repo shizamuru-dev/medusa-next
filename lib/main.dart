@@ -14,8 +14,12 @@ import 'presentation/pages/schedule_page.dart';
 import 'presentation/pages/settings_page.dart';
 import 'presentation/widgets/activity_timeout.dart';
 
+const _debugLogsEnabled = bool.fromEnvironment('ENABLE_DEBUG_LOGS');
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  AppLogger.setDebugMode(_debugLogsEnabled);
 
   // Setup BLoC observer for debug logging
   Bloc.observer = AppBlocObserver();
