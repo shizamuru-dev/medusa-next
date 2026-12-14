@@ -430,6 +430,7 @@ class _SchedulePageState extends State<SchedulePage> {
                 name: data['subgroup'] == null
                     ? ''
                     : 'Подгруппа ${data['subgroup']}',
+                type: data['type']?.toString(),
                 subject: (data['name'] ?? data['subject'])?.toString(),
                 room: data['auditory']?.toString(),
                 instructor: data['teacher']?.toString(),

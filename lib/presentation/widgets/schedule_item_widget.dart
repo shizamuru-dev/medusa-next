@@ -119,7 +119,9 @@ class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
               curve: Curves.easeInOutCubic,
               child: _expanded && hasSubgroups
                   ? Container(
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         children: widget.subgroups!
@@ -131,10 +133,9 @@ class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
                                 decoration: BoxDecoration(
                                   color: Theme.of(context).colorScheme.surface,
                                   border: Border.all(
-                                    color:
-                                        Theme.of(
-                                          context,
-                                        ).colorScheme.outlineVariant,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .outlineVariant,
                                   ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
@@ -142,6 +143,11 @@ class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     _badge(group.name),
+                                    if (group.type != null &&
+                                        group.type!.trim().isNotEmpty) ...[
+                                      const SizedBox(height: 8),
+                                      _typeBadge(_typeLabel(group.type!)),
+                                    ],
                                     if (group.subject != null &&
                                         group.subject!.isNotEmpty &&
                                         group.subject != widget.title) ...[
@@ -188,6 +194,22 @@ class _ScheduleItemWidgetState extends State<ScheduleItemWidget> {
         ),
       ),
     );
+  }
+
+  String _typeLabel(String type) {
+    switch (type.trim().toLowerCase()) {
+      case 'зачёт':
+      case 'зачет':
+        return 'Зачёт';
+      case 'лабораторная':
+        return 'Лабораторная';
+      case 'пз':
+        return 'Практическое занятие';
+      case 'дифф':
+        return 'Дифф. зачёт';
+      default:
+        return type;
+    }
   }
 
   Widget _badge(String label) => Container(

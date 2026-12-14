@@ -42,16 +42,18 @@ class ScheduleSubgroup extends Equatable {
   final String? subject;
   final String? location;
   final String? teacher;
+  final String? type;
 
   const ScheduleSubgroup({
     required this.name,
     this.subject,
     this.location,
     this.teacher,
+    this.type,
   });
 
   @override
-  List<Object?> get props => [name, subject, location, teacher];
+  List<Object?> get props => [name, subject, location, teacher, type];
 }
 
 enum ScheduleItemType { lecture, practice, lab, seminar }

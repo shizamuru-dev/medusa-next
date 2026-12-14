@@ -69,6 +69,9 @@ class ClassModel {
 @JsonSerializable()
 class SubgroupDetailModel {
   @JsonKey(includeFromJson: false, includeToJson: false)
+  final String? type;
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
   final String? subject;
   @JsonKey(name: 'name')
   final String name;
@@ -81,6 +84,7 @@ class SubgroupDetailModel {
 
   SubgroupDetailModel({
     required this.name,
+    this.type,
     this.subject,
     this.room,
     this.instructor,

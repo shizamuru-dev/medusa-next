@@ -42,7 +42,7 @@ class ScheduleBuilder {
             : 'По подгруппам',
         startTime: previous.startTime,
         endTime: previous.endTime,
-        type: previous.type,
+        type: previous.type == lesson.type ? previous.type : 'по подгруппам',
         subgroups: [...previous.subgroups!, ...groups!],
       );
     }
@@ -62,6 +62,7 @@ class ScheduleBuilder {
             subject: sg.subject,
             location: sg.room,
             teacher: sg.instructor,
+            type: sg.type,
           ),
         )
         .toList();
