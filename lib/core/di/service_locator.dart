@@ -8,8 +8,10 @@ import '../../data/datasources/remote/remote_data_source.dart';
 import '../../data/repositories/auditorium_repository_impl.dart';
 import '../../data/repositories/schedule_repository_impl.dart';
 import '../../data/repositories/teacher_repository_impl.dart';
+import '../../data/services/mail_service.dart';
 import '../../data/services/network_service.dart';
 import '../../data/services/preferences_service.dart';
+import '../../data/services/push_service.dart';
 import '../../domain/repositories/auditorium_repository.dart';
 import '../../domain/repositories/schedule_repository.dart';
 import '../../domain/repositories/teacher_repository.dart';
@@ -38,6 +40,10 @@ Future<void> setupServiceLocator({String? baseUrl}) async {
 
   // Network
   getIt.registerSingleton<DioClient>(DioClient(baseUrl: baseUrl));
+  getIt.registerSingleton<MailService>(
+    MailService(getIt<DioClient>(), getIt<SharedPreferences>()),
+  );
+  getIt.registerSingleton<PushService>(PushService(getIt<MailService>()));
 
   // Data Sources
   getIt.registerSingleton<RemoteDataSource>(

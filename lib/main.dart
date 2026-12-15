@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,6 +9,7 @@ import 'core/di/app_bloc_observer.dart';
 import 'core/di/service_locator.dart';
 import 'core/network/dio_client.dart';
 import 'core/utils/logger.dart';
+import 'data/services/push_service.dart';
 import 'presentation/blocs/app/app_bloc.dart';
 import 'presentation/blocs/auditorium/auditorium_bloc.dart';
 import 'presentation/blocs/schedule/schedule_bloc.dart';
@@ -16,6 +20,7 @@ import 'presentation/pages/settings_page.dart';
 import 'presentation/widgets/activity_timeout.dart';
 
 const _debugLogsEnabled = bool.fromEnvironment('ENABLE_DEBUG_LOGS');
+final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,10 +40,60 @@ void main() async {
   AppLogger.info('Loaded server address: $savedServerAddress');
 
   await setupServiceLocator(baseUrl: savedServerAddress);
+  await getIt<PushService>().initialize();
 
   AppLogger.success('Service locator setup complete');
 
-  runApp(const MyApp());
+  runApp(const PushLifecycle(child: MyApp()));
+}
+
+class PushLifecycle extends StatefulWidget {
+  const PushLifecycle({required this.child, super.key});
+  final Widget child;
+
+  @override
+  State<PushLifecycle> createState() => _PushLifecycleState();
+}
+
+class _PushLifecycleState extends State<PushLifecycle>
+    with WidgetsBindingObserver {
+  StreamSubscription<RemoteMessage>? _messages;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (getIt<PushService>().available) {
+      _messages = FirebaseMessaging.onMessage.listen((message) {
+        final notification = message.notification;
+        if (notification == null) return;
+        final text = [
+          notification.title,
+          notification.body,
+        ].whereType<String>().where((part) => part.isNotEmpty).join('\n');
+        if (text.isNotEmpty) {
+          _messengerKey.currentState?.showSnackBar(
+            SnackBar(content: Text(text)),
+          );
+        }
+      });
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) getIt<PushService>().sync();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _messages?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class MyApp extends StatelessWidget {
@@ -58,6 +113,7 @@ class MyApp extends StatelessWidget {
       child: BlocBuilder<AppBloc, AppState>(
         builder: (context, appState) {
           return MaterialApp(
+            scaffoldMessengerKey: _messengerKey,
             title: 'Medusa Next',
             builder: (context, child) => ActivityTimeout(child: child!),
             theme: _buildTheme(appState.colorScheme, Brightness.light),

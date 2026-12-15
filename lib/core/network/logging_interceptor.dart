@@ -11,7 +11,11 @@ class LoggingInterceptor extends Interceptor {
       queryParameters: options.queryParameters.isNotEmpty
           ? options.queryParameters
           : null,
-      data: options.data,
+      data:
+          options.path.endsWith('/mail/connect') ||
+              options.path.endsWith('/mail/device/token')
+          ? '[скрыто]'
+          : options.data,
     );
     super.onRequest(options, handler);
   }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/di/service_locator.dart';
+import '../../data/services/mail_service.dart';
+import '../../data/services/push_service.dart';
 import '../blocs/app/app_bloc.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -15,6 +18,9 @@ class _SettingsPageState extends State<SettingsPage> {
   late TextEditingController _serverAddressController;
   final FocusNode _groupFocusNode = FocusNode();
   final FocusNode _serverFocusNode = FocusNode();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _mailBusy = false;
 
   @override
   void initState() {
@@ -29,6 +35,8 @@ class _SettingsPageState extends State<SettingsPage> {
     _serverAddressController.dispose();
     _groupFocusNode.dispose();
     _serverFocusNode.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -74,11 +82,152 @@ class _SettingsPageState extends State<SettingsPage> {
                 _buildServerAddressSection(context, state),
                 const SizedBox(height: 32),
                 _buildGroupNumberSection(context, state),
+                const SizedBox(height: 32),
+                _buildMailSection(state),
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  Future<void> _changeMail({required bool disconnect}) async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    if (!disconnect &&
+        (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email) ||
+            password.isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Введите корректную почту и пароль')),
+      );
+      return;
+    }
+    setState(() => _mailBusy = true);
+    var pushConnected = false;
+    try {
+      final service = getIt<MailService>();
+      if (disconnect) {
+        await service.disconnect();
+      } else {
+        final push = getIt<PushService>();
+        String? token;
+        try {
+          token = await push.requestToken();
+        } catch (_) {
+          // Mail can still be connected if Firebase is temporarily unavailable.
+        }
+        await service.connect(email, password, fcmToken: token);
+        pushConnected = token != null;
+        if (mounted) _passwordController.clear();
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            disconnect
+                ? 'Почта отключена'
+                : pushConnected
+                ? 'Почта и уведомления подключены'
+                : 'Почта подключена. Уведомления не включены.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Не удалось выполнить запрос. Проверьте данные и подключение к серверу.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _mailBusy = false);
+    }
+  }
+
+  Future<void> _enablePush() async {
+    setState(() => _mailBusy = true);
+    String message;
+    try {
+      final push = getIt<PushService>();
+      if (!push.available) {
+        message = 'Firebase не настроен для этого устройства';
+      } else {
+        final token = await push.requestToken();
+        if (token == null) {
+          message = 'Разрешите уведомления в настройках устройства';
+        } else {
+          await getIt<MailService>().registerDevice(token);
+          message = 'Уведомления подключены';
+        }
+      }
+    } catch (_) {
+      message = 'Не удалось подключить уведомления. Попробуйте ещё раз.';
+    } finally {
+      if (mounted) setState(() => _mailBusy = false);
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Widget _buildMailSection(AppState state) {
+    final email = getIt<MailService>().connectedEmail(state.serverAddress);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Почтовые уведомления',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
+        if (email != null) ...[
+          Text('Подключена почта: $email'),
+          TextButton(
+            onPressed: _mailBusy ? null : _enablePush,
+            child: const Text('Включить уведомления'),
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton(
+            onPressed: _mailBusy ? null : () => _changeMail(disconnect: true),
+            child: const Text('Отключить почту'),
+          ),
+        ] else ...[
+          const Text('Подключите почтовый ящик и разрешите уведомления.'),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _emailController,
+            enabled: !_mailBusy,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            decoration: const InputDecoration(
+              labelText: 'Электронная почта',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _passwordController,
+            enabled: !_mailBusy,
+            obscureText: true,
+            enableSuggestions: false,
+            autocorrect: false,
+            decoration: const InputDecoration(
+              labelText: 'Пароль почты',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _mailBusy ? null : () => _changeMail(disconnect: false),
+            child: const Text('Подключить почту'),
+          ),
+        ],
+        if (_mailBusy) const LinearProgressIndicator(),
+      ],
     );
   }
 
@@ -114,7 +263,10 @@ class _SettingsPageState extends State<SettingsPage> {
             items: const [
               DropdownMenuItem(value: ThemeMode.light, child: Text('Светлая')),
               DropdownMenuItem(value: ThemeMode.dark, child: Text('Тёмная')),
-              DropdownMenuItem(value: ThemeMode.system, child: Text('Системная')),
+              DropdownMenuItem(
+                value: ThemeMode.system,
+                child: Text('Системная'),
+              ),
             ],
             onChanged: (themeMode) {
               if (themeMode != null) {
