@@ -66,6 +66,10 @@ class ScheduleBuilder {
           ),
         )
         .toList();
+    final subgroupColors = subgroups
+        ?.where((group) => group.name.isNotEmpty)
+        .map((group) => getColorByType(group.type ?? classModel.type))
+        .toList();
 
     return ScheduleItemWidget(
       title: classModel.subject,
@@ -78,6 +82,16 @@ class ScheduleBuilder {
           ? subgroups?.firstOrNull?.teacher
           : null,
       borderColor: borderColor,
+      borderGradient:
+          subgroupColors != null &&
+              subgroupColors.length > 1 &&
+              subgroupColors.toSet().length > 1
+          ? LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: subgroupColors,
+            )
+          : null,
       subgroups: subgroups?.where((sg) => sg.name.isNotEmpty).toList(),
     );
   }
