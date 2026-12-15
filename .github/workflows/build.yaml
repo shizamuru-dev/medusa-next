@@ -2,7 +2,7 @@ name: Build APKs
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -32,10 +32,7 @@ jobs:
       - name: Compute build number
         id: meta
         run: |
-          # Вариант 1: монотонный счётчик запусков воркфлоу
           echo "build_number=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
-          # Вариант 2 (если захочешь привязать к числу коммитов):
-          # echo "build_number=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 21
         if: matrix.target != 'documentation'
@@ -53,6 +50,18 @@ jobs:
 
       - name: Get dependencies
         run: flutter pub get
+
+      - name: Configure Firebase
+        if: matrix.target == 'apks'
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            echo "Firebase configuration created"
+          else
+            echo "::warning::Firebase configuration missing. Building without FCM."
+          fi
 
       - name: Build APKs (Split by ABI)
         if: matrix.target == 'apks'
