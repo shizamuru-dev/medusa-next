@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:medusa_next/core/theme/lesson_colors.dart';
 
 import '../../data/models/day_schedule_model.dart';
 import '../../domain/entities/schedule_item.dart';
@@ -97,32 +98,21 @@ class ScheduleBuilder {
   }
 
   /// Get color based on class type (API mapped values)
-  /// Get color based on class type (API mapped values)
   static Color getColorByType(String? type) {
     final t = type?.trim().toLowerCase().replaceAll('ё', 'е');
-    switch (t) {
-      case 'лекция':
-        return const Color(0xFF3B82F6); // синий
-      case 'пз':
-      case 'лабораторная':
-        return const Color(0xFF10B981); // изумрудный
-      case 'практика':
-        return const Color(0xFF8B5CF6); // фиолетовый
-      case 'зачет':
-        return const Color(0xFF06B6D4); // бирюзовый
-      case 'дифф':
-        return const Color(0xFFF97316); // янтарный
-      case 'курсовая':
-        return const Color(0xFFEAB308); // золотой
-      case 'экзамен':
-        return const Color(0xFFEF4444); // красный
-      case 'квал':
-        return const Color(0xFFE11D48); // малиновый
-      case 'пересдача':
-        return const Color(0xFF991B1B); // тёмно-бордовый
-      default:
-        return const Color(0xFF64748B); // сланцевый серый
-    }
+
+    return switch (t) {
+      'лекция' => LessonColors.lecture,
+      'пз' || 'лабораторная' => LessonColors.laboratory,
+      'практика' => LessonColors.practice,
+      'зачет' => LessonColors.credit,
+      'дифф' => LessonColors.differentiatedCredit,
+      'курсовая' => LessonColors.coursework,
+      'экзамен' => LessonColors.exam,
+      'квал' => LessonColors.qualification,
+      'пересдача' => LessonColors.retake,
+      _ => LessonColors.unknown,
+    };
   }
 
   /// Get human-readable type label (API mapped values)
