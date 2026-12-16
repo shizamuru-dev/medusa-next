@@ -56,13 +56,23 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
-            echo "Firebase configuration created"
-          else
-            echo "::warning::Firebase configuration missing. Building without FCM."
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error::GOOGLE_SERVICES_JSON secret is missing"
+            exit 1
           fi
 
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+
+          jq -e 'any(.client[]; .client_info.android_client_info.package_name == "glitched.network.medusa_next")' \
+            android/app/google-services.json > /dev/null
+
+          echo "Firebase configuration validated"
+          ls -lh android/app/google-services.json
+
+      - name: Verify Firebase integration
+        if: matrix.target == 'apks'
+        working-directory: android
+        run: ./gradlew :app:processReleaseGoogleServices --info
       - name: Build APKs (Split by ABI)
         if: matrix.target == 'apks'
         run: |
