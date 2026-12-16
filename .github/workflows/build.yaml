@@ -12,6 +12,7 @@ jobs:
   build:
     name: Build Flutter Artifacts
     runs-on: ubuntu-latest
+    environment: build
     outputs:
       version_number: ${{ steps.project_version.outputs.version_number }}
       build_number: ${{ steps.meta.outputs.build_number }}
