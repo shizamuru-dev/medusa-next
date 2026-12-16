@@ -12,7 +12,7 @@ jobs:
   build:
     name: Build Flutter Artifacts
     runs-on: ubuntu-latest
-    environment: build
+    environment: Build
     outputs:
       version_number: ${{ steps.project_version.outputs.version_number }}
       build_number: ${{ steps.meta.outputs.build_number }}
@@ -64,22 +64,31 @@ jobs:
 
           printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
 
-          jq -e 'any(.client[]; .client_info.android_client_info.package_name == "glitched.network.medusa_next")' \
-            android/app/google-services.json > /dev/null
+          if ! jq -e 'any(.client[]; .client_info.android_client_info.package_name == "glitched.network.medusa_next")' \
+            android/app/google-services.json > /dev/null; then
+            echo "::error::Invalid Firebase configuration or package ID"
+            exit 1
+          fi
 
           echo "Firebase configuration validated"
-          ls -lh android/app/google-services.json
 
-      - name: Verify Firebase integration
-        if: matrix.target == 'apks'
-        working-directory: android
-        run: ./gradlew :app:processReleaseGoogleServices --info
       - name: Build APKs (Split by ABI)
         if: matrix.target == 'apks'
         run: |
           flutter build apk --release --split-per-abi \
             --build-name="${{ steps.project_version.outputs.version_number }}" \
             --build-number="${{ steps.meta.outputs.build_number }}"
+
+      - name: Verify Firebase integration
+        if: matrix.target == 'apks'
+        run: |
+          if ! grep -R -q 'name="google_app_id"' \
+            build/app/generated/res/google-services/; then
+            echo "::error::Firebase resources were not generated"
+            exit 1
+          fi
+
+          echo "Firebase integration verified"
 
       - name: Upload APK artifacts
         if: matrix.target == 'apks'
