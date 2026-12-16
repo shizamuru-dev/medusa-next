@@ -78,12 +78,12 @@ jobs:
           flutter build apk --release --split-per-abi \
             --build-name="${{ steps.project_version.outputs.version_number }}" \
             --build-number="${{ steps.meta.outputs.build_number }}"
-
+      
       - name: Verify Firebase integration
         if: matrix.target == 'apks'
         run: |
-          if ! grep -R -q 'name="google_app_id"' \
-            build/app/generated/res/google-services/; then
+          if ! grep -q 'name="google_app_id"' \
+            build/app/generated/res/processReleaseGoogleServices/values/values.xml; then
             echo "::error::Firebase resources were not generated"
             exit 1
           fi
