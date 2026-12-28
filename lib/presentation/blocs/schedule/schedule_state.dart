@@ -20,11 +20,12 @@ class ScheduleLoading extends ScheduleState {
 
 class ScheduleLoaded extends ScheduleState {
   final Schedule schedule;
+  final DateTime? weekStart;
 
-  const ScheduleLoaded(this.schedule);
+  const ScheduleLoaded(this.schedule, {this.weekStart});
 
   @override
-  List<Object?> get props => [schedule];
+  List<Object?> get props => [schedule, weekStart];
 }
 
 class ScheduleError extends ScheduleState {

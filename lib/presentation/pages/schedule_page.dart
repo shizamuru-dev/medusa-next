@@ -8,8 +8,11 @@ import '../blocs/schedule/schedule_bloc.dart';
 import '../blocs/schedule/schedule_event.dart';
 import '../blocs/schedule/schedule_state.dart';
 import '../utils/schedule_builder.dart';
+import '../utils/schedule_response.dart';
 import '../widgets/activity_timeout.dart';
 import '../widgets/empty_schedule_widget.dart';
+
+export '../utils/schedule_response.dart' show scheduleDaysFromResponse;
 
 class SchedulePage extends StatefulWidget {
   const SchedulePage({super.key});
@@ -22,6 +25,7 @@ class _SchedulePageState extends State<SchedulePage> {
   int _currentPage = 0;
   ViewMode _viewMode = ViewMode.byDays;
   late DateTime _weekStart;
+  bool _searchBackwards = false;
 
   @override
   void initState() {
@@ -44,7 +48,11 @@ class _SchedulePageState extends State<SchedulePage> {
       final groupIdInt = int.tryParse(groupId);
       if (groupIdInt != null) {
         context.read<ScheduleBloc>().add(
-          FetchGroupScheduleEvent(groupIdInt, week: _weekParameter()),
+          FetchGroupScheduleEvent(
+            groupIdInt,
+            week: _weekParameter(),
+            searchBackwards: _searchBackwards,
+          ),
         );
       }
     }
@@ -89,6 +97,7 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   void _previousWeek() {
+    _searchBackwards = true;
     setState(() {
       _weekStart = _weekStart.subtract(const Duration(days: 7));
       _currentPage = 0;
@@ -97,6 +106,7 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   void _nextWeek() {
+    _searchBackwards = false;
     setState(() {
       _weekStart = _weekStart.add(const Duration(days: 7));
       _currentPage = 0;
@@ -105,6 +115,7 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   void _goToToday() {
+    _searchBackwards = false;
     final today = DateTime.now();
     final weekStart = _getWeekStart(today);
     final weekChanged = weekStart != _weekStart;
@@ -123,7 +134,13 @@ class _SchedulePageState extends State<SchedulePage> {
     final completed = bloc.stream.firstWhere(
       (state) => state is! ScheduleLoading,
     );
-    bloc.add(RefreshGroupScheduleEvent(groupId, week: _weekParameter()));
+    bloc.add(
+      RefreshGroupScheduleEvent(
+        groupId,
+        week: _weekParameter(),
+        searchBackwards: _searchBackwards,
+      ),
+    );
     await completed;
   }
 
@@ -132,52 +149,66 @@ class _SchedulePageState extends State<SchedulePage> {
     return BlocListener<AppBloc, AppState>(
       listenWhen: (prev, curr) => prev.groupNumber != curr.groupNumber,
       listener: (context, state) {
+        _searchBackwards = false;
         _weekStart = _getWeekStart(DateTime.now());
         _currentPage = DateTime.now().weekday - 1;
         _loadSchedule();
       },
-      child: BlocBuilder<AppBloc, AppState>(
-        builder: (context, appState) {
-          return Scaffold(
-            appBar: AppBar(
-              elevation: 0,
-              backgroundColor: Colors.transparent,
-              foregroundColor: Theme.of(context).colorScheme.onSurface,
-              centerTitle: false,
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.settings),
-                  onPressed: () {
-                    Navigator.pushNamed(context, '/settings');
-                  },
-                ),
-              ],
-            ),
-            body: Column(
-              children: [
-                _buildWeekSelector(),
-                _buildDaySelector(),
-                Expanded(child: _buildScheduleContent()),
-                _buildBottomNav(),
-              ],
-            ),
-            floatingActionButton: Padding(
-              padding: const EdgeInsets.only(bottom: 72),
-              child: FloatingActionButton(
-                onPressed: _goToToday,
-                tooltip: 'Сегодня',
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                child: Icon(
-                  Icons.today,
-                  color: Theme.of(context).colorScheme.onPrimary,
+      child: BlocListener<ScheduleBloc, ScheduleState>(
+        listener: (context, state) {
+          if (state is ScheduleLoaded &&
+              state.weekStart != null &&
+              state.weekStart != _weekStart) {
+            setState(() {
+              _weekStart = state.weekStart!;
+              final available = _availableDays(state.schedule.schedule);
+              _currentPage = available.isEmpty ? 0 : available.first;
+            });
+          }
+        },
+        child: BlocBuilder<AppBloc, AppState>(
+          builder: (context, appState) {
+            return Scaffold(
+              appBar: AppBar(
+                elevation: 0,
+                backgroundColor: Colors.transparent,
+                foregroundColor: Theme.of(context).colorScheme.onSurface,
+                centerTitle: false,
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.settings),
+                    onPressed: () {
+                      Navigator.pushNamed(context, '/settings');
+                    },
+                  ),
+                ],
+              ),
+              body: Column(
+                children: [
+                  _buildWeekSelector(),
+                  _buildDaySelector(),
+                  Expanded(child: _buildScheduleContent()),
+                  _buildBottomNav(),
+                ],
+              ),
+              floatingActionButton: Padding(
+                padding: const EdgeInsets.only(bottom: 72),
+                child: FloatingActionButton(
+                  onPressed: _goToToday,
+                  tooltip: 'Сегодня',
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  child: Icon(
+                    Icons.today,
+                    color: Theme.of(context).colorScheme.onPrimary,
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -305,7 +336,7 @@ class _SchedulePageState extends State<SchedulePage> {
       return days.entries.any(
         (entry) =>
             entry.key.startsWith(key) &&
-            _classEntries(entry.value).any(
+            classEntries(entry.value).any(
               (item) =>
                   (item['name'] ?? item['subject'] ?? '').toString().isNotEmpty,
             ),
@@ -421,7 +452,7 @@ class _SchedulePageState extends State<SchedulePage> {
 
       try {
         final classes = <ClassModel>[];
-        for (final classData in _classEntries(dayData)) {
+        for (final classData in classEntries(dayData)) {
           final time = classData['time']?.toString() ?? '';
           final timeParts = time.split(' - ');
 
@@ -493,30 +524,6 @@ class _SchedulePageState extends State<SchedulePage> {
     );
   }
 
-  Iterable<Map<String, dynamic>> _classEntries(dynamic dayData) {
-    if (dayData is List) {
-      return dayData.whereType<Map<Object?, Object?>>().map(
-        (entry) => Map<String, dynamic>.from(entry),
-      );
-    }
-
-    if (dayData is Map) {
-      if (dayData.containsKey('classes')) {
-        return _classEntries(dayData['classes']);
-      }
-      if (dayData.containsKey('schedule')) {
-        return _classEntries(dayData['schedule']);
-      }
-      if (dayData.containsKey('name') || dayData.containsKey('subject')) {
-        return [Map<String, dynamic>.from(dayData)];
-      }
-
-      return dayData.values.expand(_classEntries);
-    }
-
-    return const <Map<String, dynamic>>[];
-  }
-
   Widget _buildBottomNav() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -578,12 +585,6 @@ class _SchedulePageState extends State<SchedulePage> {
       ),
     );
   }
-}
-
-/// Extracts the date-keyed schedule from the API response payload.
-Map<String, dynamic> scheduleDaysFromResponse(Map<String, dynamic> data) {
-  final nested = data['schedule'];
-  return nested is Map ? Map<String, dynamic>.from(nested) : data;
 }
 
 enum ViewMode { byDays, byWeek }

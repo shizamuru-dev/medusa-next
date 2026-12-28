@@ -10,11 +10,16 @@ abstract class ScheduleEvent extends Equatable {
 class FetchGroupScheduleEvent extends ScheduleEvent {
   final int groupId;
   final String? week;
+  final bool searchBackwards;
 
-  const FetchGroupScheduleEvent(this.groupId, {this.week});
+  const FetchGroupScheduleEvent(
+    this.groupId, {
+    this.week,
+    this.searchBackwards = false,
+  });
 
   @override
-  List<Object?> get props => [groupId, week];
+  List<Object?> get props => [groupId, week, searchBackwards];
 }
 
 class FetchCurrentGroupScheduleEvent extends ScheduleEvent {
@@ -31,15 +36,17 @@ class RefreshGroupScheduleEvent extends ScheduleEvent {
   final int groupId;
   final String? week;
   final String? authorization;
+  final bool searchBackwards;
 
   const RefreshGroupScheduleEvent(
     this.groupId, {
     this.week,
     this.authorization,
+    this.searchBackwards = false,
   });
 
   @override
-  List<Object?> get props => [groupId, week, authorization];
+  List<Object?> get props => [groupId, week, authorization, searchBackwards];
 }
 
 class FetchTeacherScheduleEvent extends ScheduleEvent {

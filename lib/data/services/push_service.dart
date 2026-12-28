@@ -33,6 +33,18 @@ class PushService {
     }
   }
 
+  Future<bool> hasPermission() async {
+    if (!available) return false;
+    try {
+      final settings = await FirebaseMessaging.instance
+          .getNotificationSettings();
+      return settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<String?> requestToken() async {
     if (!available) return null;
     final settings = await FirebaseMessaging.instance.requestPermission();

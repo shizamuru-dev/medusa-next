@@ -4,8 +4,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-if (file("google-services.json").exists()) {
+val googleServicesFile = file("google-services.json")
+
+if (googleServicesFile.exists()) {
     apply(plugin = "com.google.gms.google-services")
+    logger.lifecycle("Firebase: Google Services plugin enabled")
+} else {
+    logger.lifecycle("Firebase: google-services.json not found, plugin disabled")
 }
 
 android {

@@ -21,12 +21,21 @@ class _SettingsPageState extends State<SettingsPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _mailBusy = false;
+  bool _notificationsAllowed = true;
 
   @override
   void initState() {
     super.initState();
     _groupNumberController = TextEditingController();
     _serverAddressController = TextEditingController();
+    _refreshNotificationPermission();
+  }
+
+  Future<void> _refreshNotificationPermission() async {
+    final allowed = await getIt<PushService>().hasPermission();
+    if (mounted) {
+      setState(() => _notificationsAllowed = allowed);
+    }
   }
 
   @override
@@ -79,11 +88,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(height: 32),
                 _buildAutoThemeSection(context, state),
                 const SizedBox(height: 32),
-                _buildServerAddressSection(context, state),
-                const SizedBox(height: 32),
                 _buildGroupNumberSection(context, state),
                 const SizedBox(height: 32),
-                _buildMailSection(state),
+                _buildAdvancedSection(context, state),
               ],
             ),
           ),
@@ -168,6 +175,7 @@ class _SettingsPageState extends State<SettingsPage> {
     } finally {
       if (mounted) setState(() => _mailBusy = false);
     }
+    await _refreshNotificationPermission();
     if (mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
@@ -186,10 +194,18 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 8),
         if (email != null) ...[
           Text('Подключена почта: $email'),
-          TextButton(
-            onPressed: _mailBusy ? null : _enablePush,
-            child: const Text('Включить уведомления'),
-          ),
+          if (!_notificationsAllowed) ...[
+            const SizedBox(height: 16),
+            FilledButton.tonalIcon(
+              onPressed: _mailBusy ? null : _enablePush,
+              icon: const Icon(Icons.notifications_active_outlined),
+              label: const Text('Включить уведомления'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           OutlinedButton(
             onPressed: _mailBusy ? null : () => _changeMail(disconnect: true),
@@ -380,6 +396,35 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildAdvancedSection(BuildContext context, AppState state) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: ExpansionTile(
+        leading: const Icon(Icons.tune),
+        title: const Text(
+          'Расширенные настройки',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        collapsedShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Divider(height: 1),
+          const SizedBox(height: 20),
+          _buildServerAddressSection(context, state),
+          const SizedBox(height: 32),
+          _buildMailSection(state),
+        ],
+      ),
     );
   }
 
